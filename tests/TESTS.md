@@ -92,3 +92,156 @@ Desenvolvimento do módulo de aquisição sísmica (`acquisition`):
 - geometria de aquisição;
 - offsets;
 - preparação para modelagem sísmica direta.
+
+---
+
+## Marco 2 — Geometria de aquisição sísmica CMP
+
+Status: **64 testes passando**
+
+O Marco 2 introduz a infraestrutura básica para representação e geração
+automática de geometrias de aquisição sísmica CMP no PySeisLab.
+
+### Source
+
+Implementação da classe `Source` para representar uma fonte sísmica no
+plano x-z.
+
+Testes realizados:
+
+- criação de fonte;
+- armazenamento das coordenadas x e z;
+- rejeição de profundidade negativa;
+- permissão de coordenadas horizontais negativas.
+
+### Receiver
+
+Implementação da classe `Receiver` para representar um receptor sísmico
+no plano x-z.
+
+Testes realizados:
+
+- criação de receptor;
+- armazenamento das coordenadas x e z;
+- rejeição de profundidade negativa;
+- permissão de coordenadas horizontais negativas.
+
+### SourceReceiverPair
+
+Implementação da classe `SourceReceiverPair`, responsável por associar
+uma fonte a um receptor.
+
+Foram implementados:
+
+- associação entre Source e Receiver;
+- cálculo do offset;
+- cálculo do midpoint.
+
+Convenção adotada:
+
+offset = xr - xs
+
+O offset é armazenado como valor completo e assinado.
+
+O midpoint é calculado por:
+
+midpoint = (xs + xr) / 2
+
+Offsets positivos, negativos e nulos são permitidos.
+
+### CMPGather
+
+Implementação da classe `CMPGather`, responsável por reunir pares
+fonte-receptor pertencentes ao mesmo common midpoint.
+
+Foram implementados:
+
+- armazenamento dos pares fonte-receptor;
+- determinação do midpoint comum;
+- rejeição de gather vazio;
+- rejeição de pares com midpoints diferentes;
+- obtenção da lista de offsets;
+- ordenação dos pares pelo módulo do offset.
+
+Todos os pares pertencentes a um mesmo `CMPGather` devem possuir o
+mesmo midpoint.
+
+### CMPAcquisition
+
+Implementação da classe `CMPAcquisition` para geração automática de uma
+geometria CMP a partir de um midpoint e uma lista de offsets.
+
+Para cada offset, as posições da fonte e do receptor são calculadas por:
+
+xs = midpoint - offset / 2
+
+xr = midpoint + offset / 2
+
+Foram implementados:
+
+- armazenamento do midpoint;
+- armazenamento dos offsets;
+- geração automática de Source;
+- geração automática de Receiver;
+- geração de SourceReceiverPair;
+- geração de todos os pares da aquisição;
+- geração automática de CMPGather;
+- suporte a offset positivo;
+- suporte a offset zero;
+- suporte a offset negativo;
+- suporte a midpoint negativo;
+- rejeição de lista vazia de offsets;
+- rejeição de offsets não numéricos;
+- rejeição de midpoint não numérico.
+
+### Fluxo implementado
+
+CMPAcquisition
+    |
+    +-- midpoint
+    +-- offsets
+    |
+    v
+Source + Receiver
+    |
+    v
+SourceReceiverPair
+    |
+    +-- offset
+    +-- midpoint
+    |
+    v
+CMPGather
+
+### Convenção importante
+
+No módulo de aquisição:
+
+offset = xr - xs
+
+representa o offset fonte-receptor completo e assinado.
+
+Na futura implementação das equações de tempo de trânsito, NMO e VTI,
+a convenção utilizada em cada formulação deverá ser explicitamente
+verificada, pois algumas formulações da literatura utilizam h como
+half-offset.
+
+## Resultado do Marco 2
+
+A infraestrutura básica de aquisição CMP está implementada e integrada
+à bateria de testes automatizados do PySeisLab.
+
+Resultado registrado:
+
+**64 testes passando**
+
+## Próximas etapas
+
+- registrar o Marco 2 no Git;
+- integrar o projeto a um repositório privado no GitHub;
+- iniciar a integração entre `EarthModel` e a geometria de aquisição;
+- desenvolver a modelagem sísmica direta;
+- calcular tempos de trânsito;
+- gerar traços sísmicos sintéticos;
+- construir sismogramas CMP;
+- posteriormente implementar NMO, semblance e extensão para meios VTI.
