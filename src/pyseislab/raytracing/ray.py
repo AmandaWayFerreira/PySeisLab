@@ -51,3 +51,49 @@ class Ray:
             )
 
         return self.length / velocity
+
+    @property
+    def segments(self):
+        """
+        Retorna os segmentos que formam o raio.
+
+        Cada segmento é representado por um par
+        (ponto_inicial, ponto_final).
+        """
+
+        return list(
+            zip(
+                self.points[:-1],
+                self.points[1:]
+            )
+        )
+
+    @property
+    def segment_lengths(self):
+        """
+        Retorna o comprimento de cada segmento do raio.
+
+        Returns
+        -------
+        list of float
+            Comprimentos dos segmentos na mesma ordem
+            definida por self.segments.
+        """
+
+        lengths = []
+
+        for start, end in self.segments:
+            x1, z1 = start
+            x2, z2 = end
+
+            length = math.sqrt(
+                (x2 - x1) ** 2
+                + (z2 - z1) ** 2
+            )
+
+            lengths.append(length)
+
+        return lengths
+    
+
+   

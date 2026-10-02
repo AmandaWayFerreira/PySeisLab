@@ -244,4 +244,4 @@ Resultado registrado:
 - calcular tempos de trânsito;
 - gerar traços sísmicos sintéticos;
 - construir sismogramas CMP;
-- posteriormente implementar NMO, semblance e extensão para meios VTI.
+- posteriormente implementar NMO, semblance e extensão para meios VTI.  
