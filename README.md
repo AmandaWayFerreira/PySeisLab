@@ -1,77 +1,77 @@
 # PySeisLab
 
-**PySeisLab** is a Python library under development for geological modeling, seismic ray tracing, and synthetic seismic data generation.
+**PySeisLab** é uma biblioteca Python em desenvolvimento para modelagem geológica, traçamento de raios sísmicos e geração de dados sísmicos sintéticos.
 
-The project is being developed as a modular framework for studying seismic modeling and processing workflows, starting with isotropic layered media and later extending to anisotropic VTI media.
+O projeto está sendo desenvolvido como uma estrutura modular para o estudo de fluxos de modelagem e processamento sísmico, começando por meios isotrópicos estratificados e, posteriormente, avançando para meios anisotrópicos VTI.
 
-The current implementation connects geological models, CMP acquisition geometry, ray-based travel-time calculation, acoustic reflectivity, Ricker wavelets, and synthetic CMP generation.
+A implementação atual integra modelos geológicos, geometria de aquisição CMP, cálculo de tempos de trânsito baseado em traçamento de raios, refletividade acústica, wavelets de Ricker e geração de gathers CMP sintéticos.
 
 ---
 
-## Current Status
+## Estado atual
 
-The current development stage focuses on **isotropic horizontally layered media**.
+A etapa atual de desenvolvimento está concentrada em **meios isotrópicos horizontalmente estratificados**.
 
-The library currently supports:
+Atualmente, a biblioteca permite:
 
-- Geological models composed of layers and interfaces;
-- physical properties including P-wave velocity (`Vp`), S-wave velocity (`Vs`), and density (`rho`);
-- source and receiver geometry;
-- CMP acquisition geometry;
-- source-receiver offsets and common midpoints;
-- isotropic ray tracing in horizontally layered media;
-- numerical determination of the ray parameter;
-- travel-time calculation;
-- analytical validation of selected cases;
-- comparison between ray-tracing travel times and NMO approximation;
-- acoustic reflection coefficients;
-- Ricker wavelet generation;
-- synthetic seismic traces;
-- synthetic CMP gathers;
-- amplitude-image and wiggle-trace visualization;
-- automated testing with `pytest`.
+- construir modelos geológicos compostos por camadas e interfaces;
+- definir propriedades físicas como velocidade da onda P (`Vp`), velocidade da onda S (`Vs`) e densidade (`rho`);
+- representar fontes e receptores;
+- construir geometrias de aquisição CMP;
+- calcular offsets e pontos médios;
+- realizar traçamento de raios em meios isotrópicos horizontalmente estratificados;
+- determinar numericamente o parâmetro do raio;
+- calcular tempos de trânsito;
+- validar casos selecionados por meio de soluções analíticas;
+- comparar tempos obtidos pelo ray tracing com a aproximação NMO;
+- calcular coeficientes de reflexão acústica;
+- gerar wavelets de Ricker;
+- gerar traços sísmicos sintéticos;
+- gerar gathers CMP sintéticos;
+- visualizar dados como imagem de amplitudes e wiggle traces;
+- validar os componentes por meio de testes automatizados com `pytest`.
 
-At the current development milestone:
+No marco atual do desenvolvimento:
 
 ```text
-148 tests passed
+148 testes passando
 ```
 
 ---
 
-## General Workflow
+## Fluxo geral
 
-The current synthetic modeling workflow can be represented as:
+O fluxo atual de modelagem sintética pode ser representado por:
 
 ```text
-Geological Model
-      |
-      v
-CMP Acquisition
-      |
-      v
-Ray Tracing
-      |
-      v
-Travel Times
-      |
-      v
-Acoustic Reflectivity
-      |
-      v
-Ricker Wavelet
-      |
-      v
-Synthetic Traces
-      |
-      v
-Synthetic CMP Gather
+Modelo geológico
+       |
+       v
+Aquisição CMP
+       |
+       v
+Traçamento de raios
+       |
+       v
+Tempos de trânsito
+       |
+       v
+Refletividade acústica
+       |
+       v
+Wavelet de Ricker
+       |
+       v
+Traços sintéticos
+       |
+       v
+Gather CMP sintético
 ```
 
-In mathematical form:
+Matematicamente:
 
 $$
-\text{EarthModel} + \text{CMP}
+\text{EarthModel}+\text{CMP}
 \rightarrow
 t_i(x)
 \rightarrow
@@ -82,116 +82,116 @@ $$
 
 ---
 
-## Project Architecture
+## Arquitetura do projeto
 
-PySeisLab follows a modular architecture.
+O PySeisLab utiliza uma arquitetura modular.
 
 ```text
 pyseislab/
 |
 |-- elastic/
-|   `-- material properties
+|   `-- propriedades dos materiais
 |
 |-- geology/
-|   |-- geometries
+|   |-- geometrias
 |   |-- interfaces
-|   |-- layers
+|   |-- camadas
 |   `-- EarthModel
 |
 |-- acquisition/
-|   |-- sources
-|   |-- receivers
-|   |-- source-receiver pairs
-|   `-- CMP acquisition
+|   |-- fontes
+|   |-- receptores
+|   |-- pares fonte-receptor
+|   `-- aquisição CMP
 |
 |-- raytracing/
-|   `-- isotropic ray-tracing algorithms
+|   `-- algoritmos de traçamento de raios isotrópicos
 |
 |-- synthetic/
-|   |-- travel-time modeling
-|   |-- reflectivity
-|   |-- Ricker wavelets
-|   |-- synthetic traces
-|   `-- synthetic CMP gathers
+|   |-- modelagem de tempos de trânsito
+|   |-- refletividade
+|   |-- wavelets de Ricker
+|   |-- traços sintéticos
+|   `-- gathers CMP sintéticos
 |
 `-- processing/
-    `-- seismic processing algorithms
+    `-- algoritmos de processamento sísmico
 ```
 
-This organization allows individual components to be developed and tested independently.
+Essa organização permite que os diferentes componentes sejam desenvolvidos, testados e validados separadamente.
 
 ---
 
-## Geological Model
+## Modelo geológico
 
-A geological model is constructed from interfaces, layers, and material properties.
+O modelo geológico é construído a partir de interfaces, camadas e propriedades dos materiais.
 
-Each material can contain:
+Cada material pode conter:
 
-- P-wave velocity, \(V_P\);
-- S-wave velocity, \(V_S\);
-- density, \(\rho\).
+- velocidade da onda P, \(V_P\);
+- velocidade da onda S, \(V_S\);
+- densidade, \(\rho\).
 
-For example, the current three-layer synthetic experiment uses:
+O experimento sintético atual utiliza um modelo de três camadas:
 
-| Layer | Thickness | Vp (m/s) | Vs (m/s) | Density (kg/m³) |
+| Camada | Espessura | Vp (m/s) | Vs (m/s) | Densidade (kg/m³) |
 |---|---:|---:|---:|---:|
 | 1 | 500 m | 2000 | 1000 | 2200 |
 | 2 | 500 m | 2500 | 1250 | 2300 |
 | 3 | 500 m | 3000 | 1500 | 2400 |
 
-Layer thickness is determined from the depth difference between its upper and lower interfaces:
+A espessura de uma camada é determinada pela diferença entre as profundidades das interfaces inferior e superior:
 
 $$
-h_i = z_{\mathrm{bottom}} - z_{\mathrm{top}}
+h_i=z_{\mathrm{base}}-z_{\mathrm{topo}}
 $$
 
-The current complete synthetic workflow primarily uses \(V_P\) for P-wave kinematics and \(V_P\) together with density for acoustic impedance.
+No fluxo sintético P–P atual, \(V_P\) participa diretamente da cinemática dos raios, enquanto \(V_P\) e a densidade são utilizadas para calcular a impedância acústica.
 
 ---
 
-## CMP Acquisition
+## Aquisição CMP
 
-PySeisLab contains objects representing seismic sources, receivers, source-receiver pairs, and CMP gathers.
+O PySeisLab contém objetos que representam fontes sísmicas, receptores, pares fonte-receptor e gathers CMP.
 
-For a common midpoint \(m\) and source-receiver offset \(x\), source and receiver coordinates are calculated as:
-
-$$
-x_S = m - \frac{x}{2}
-$$
-
-and
+Para um ponto médio comum \(m\) e um offset fonte-receptor \(x\), as coordenadas da fonte e do receptor são:
 
 $$
-x_R = m + \frac{x}{2}.
+x_S=m-\frac{x}{2}
 $$
 
-The current example uses:
+e
+
+$$
+x_R=m+\frac{x}{2}.
+$$
+
+O exemplo atual utiliza:
 
 ```text
-CMP midpoint = 1500 m
-Offsets      = 0 to 2000 m
-Spacing      = 50 m
-Number       = 41 traces
+Midpoint CMP = 1500 m
+Offsets      = 0 a 2000 m
+Espaçamento  = 50 m
+Número       = 41 traços
 ```
 
-All source-receiver pairs therefore share the same midpoint while having different offsets.
+Todos os pares fonte-receptor compartilham o mesmo midpoint, mas apresentam offsets diferentes.
 
 ---
 
-## Isotropic Ray Tracing
+## Traçamento de raios isotrópico
 
-One of the central components currently implemented in PySeisLab is the ray-tracing solver for isotropic horizontally layered media.
+Um dos principais componentes implementados atualmente no PySeisLab é o solver de traçamento de raios para meios isotrópicos horizontalmente estratificados.
 
-### Ray parameter
+### Parâmetro do raio
 
-For a ray traveling through isotropic layers, Snell's law can be written using the ray parameter \(p\):
+Para um raio propagando-se através de camadas isotrópicas, a Lei de Snell pode ser escrita utilizando o parâmetro do raio \(p\):
 
 $$
-p = \frac{\sin\theta_i}{V_i}
+p=\frac{\sin\theta_i}{V_i}
 $$
 
-which is conserved along the ray:
+Esse parâmetro é conservado ao longo das camadas atravessadas pelo raio:
 
 $$
 \frac{\sin\theta_1}{V_1}
@@ -203,40 +203,37 @@ $$
 p.
 $$
 
-The propagation angle in each layer is therefore:
+Consequentemente, o ângulo de propagação em cada camada pode ser determinado por:
 
 $$
-\theta_i = \arcsin(pV_i).
+\theta_i=\arcsin(pV_i).
 $$
 
 ---
 
-## Horizontal Ray Displacement
+## Deslocamento horizontal do raio
 
-For a layer of thickness \(h_i\), the horizontal displacement of one ray segment is:
-
-$$
-\Delta x_i = h_i \tan\theta_i.
-$$
-
-For a reflected ray in horizontally layered media, including downward and upward propagation:
+Para uma camada de espessura \(h_i\), o deslocamento horizontal de um trecho do raio é:
 
 $$
-x(p)
-=
-2\sum_i h_i\tan\theta_i.
+\Delta x_i=h_i\tan\theta_i.
 $$
 
-Using the ray parameter:
+Para uma reflexão em um meio horizontalmente estratificado, considerando os percursos descendente e ascendente:
 
 $$
-\tan\theta_i
-=
+x(p)=2\sum_i h_i\tan\theta_i.
+$$
+
+Como:
+
+$$
+\tan\theta_i=
 \frac{pV_i}
 {\sqrt{1-(pV_i)^2}},
 $$
 
-which gives:
+obtemos:
 
 $$
 x(p)
@@ -248,58 +245,57 @@ $$
 
 ---
 
-## Numerical Determination of the Ray Parameter
+## Determinação numérica do parâmetro do raio
 
-The user specifies the desired source-receiver offset.
+O usuário não precisa fornecer diretamente o parâmetro \(p\).
 
-The ray-tracing solver determines the ray parameter \(p\) that satisfies:
+Ele informa o offset fonte-receptor desejado e o solver procura o valor de \(p\) que satisfaz:
 
 $$
-x(p)-x_{\mathrm{target}}=0.
+x(p)-x_{\mathrm{alvo}}=0.
 $$
 
-The current implementation uses a numerical **bisection search** to determine the appropriate ray parameter.
+A implementação atual utiliza o método numérico da **bisseção** para determinar o parâmetro do raio.
 
-The conceptual workflow is:
+O procedimento pode ser representado por:
 
 ```text
-Target offset
-     |
-     v
-Candidate ray parameter p
-     |
-     v
-Angles in each layer
-     |
-     v
-Calculated offset x(p)
-     |
-     v
-Compare with target offset
-     |
-     v
-Update p
-     |
-     v
-Converged ray parameter
+Offset desejado
+       |
+       v
+Valor candidato de p
+       |
+       v
+Ângulos nas camadas
+       |
+       v
+Offset calculado x(p)
+       |
+       v
+Comparação com o offset desejado
+       |
+       v
+Atualização de p
+       |
+       v
+Parâmetro do raio convergido
 ```
 
 ---
 
-## Travel-Time Calculation
+## Cálculo do tempo de trânsito
 
-Once the ray parameter is determined, the travel time through each layer can be calculated.
+Depois de determinar o parâmetro do raio, calcula-se o tempo de propagação em cada camada.
 
-For one ray segment:
+Para um trecho do raio:
 
 $$
-\Delta t_i
-=
+\Delta t_i=
 \frac{h_i}
 {V_i\cos\theta_i}.
 $$
 
-For downward and upward propagation:
+Considerando os percursos descendente e ascendente:
 
 $$
 t(p)
@@ -309,15 +305,14 @@ t(p)
 {V_i\cos\theta_i}.
 $$
 
-Since
+Como:
 
 $$
-\cos\theta_i
-=
+\cos\theta_i=
 \sqrt{1-(pV_i)^2},
 $$
 
-the travel time can be written as:
+o tempo pode ser escrito como:
 
 $$
 t(p)
@@ -327,27 +322,27 @@ t(p)
 {V_i\sqrt{1-(pV_i)^2}}.
 $$
 
-Therefore, the main ray-tracing sequence is:
+Assim, a sequência principal do solver é:
 
 $$
-x_{\mathrm{target}}
+x_{\mathrm{alvo}}
 \rightarrow
 p
 \rightarrow
 \theta_i
 \rightarrow
-x_i
+\Delta x_i
 \rightarrow
 t.
 $$
 
 ---
 
-## Ray-Tracing Validation
+## Validação do traçamento de raios
 
-The numerical solver is tested against known analytical solutions whenever possible.
+O solver numérico é comparado com soluções analíticas conhecidas sempre que possível.
 
-For a homogeneous isotropic medium with a horizontal reflector, the analytical reflection travel time is:
+Para um meio homogêneo isotrópico contendo um refletor horizontal, o tempo analítico de reflexão é:
 
 $$
 t(x)
@@ -359,15 +354,15 @@ h^2+
 }.
 $$
 
-This provides a controlled benchmark for comparing analytical and numerical travel times.
+Esse caso fornece uma referência controlada para comparar os tempos calculados analiticamente com aqueles produzidos pelo solver.
 
-The analytical solution is used for **validation** and is not the mechanism used by the ray-tracing solver to generate its results.
+A solução analítica é utilizada como **benchmark de validação** e não como mecanismo principal de geração dos tempos pelo ray tracing.
 
 ---
 
-## Ray Tracing and NMO Comparison
+## Comparação entre ray tracing e NMO
 
-An additional experiment compares ray-tracing travel times with the conventional NMO approximation:
+Também foi desenvolvido um experimento para comparar os tempos produzidos pelo ray tracing com a aproximação convencional de NMO:
 
 $$
 t_{\mathrm{NMO}}^2(x)
@@ -377,23 +372,23 @@ t_0^2+
 {V_{\mathrm{RMS}}^2}.
 $$
 
-The RMS velocity is given by:
+A velocidade RMS é dada por:
 
 $$
 V_{\mathrm{RMS}}
 =
 \sqrt{
 \frac{
-\sum_i V_i^2\Delta t_i
+\sum_iV_i^2\Delta t_i
 }{
 \sum_i\Delta t_i
 }
 }.
 $$
 
-The current experiments show very close agreement at smaller offsets, with increasing differences at larger offsets.
+Os experimentos atuais apresentam concordância muito próxima para offsets menores e diferenças progressivamente maiores para offsets mais longos.
 
-This comparison is available in:
+O experimento está disponível em:
 
 ```text
 experiments/study_nmo_vs_ray.py
@@ -401,32 +396,29 @@ experiments/study_nmo_vs_ray.py
 
 ---
 
-## Acoustic Reflectivity
+## Refletividade acústica
 
-The current synthetic generator uses acoustic impedance:
-
-$$
-Z = \rho V_P.
-$$
-
-For two adjacent layers, the normal-incidence reflection coefficient is:
+O gerador sintético atual utiliza a impedância acústica:
 
 $$
-R
-=
+Z=\rho V_P.
+$$
+
+Para duas camadas adjacentes, o coeficiente de reflexão em incidência normal é:
+
+$$
+R=
 \frac{Z_2-Z_1}
 {Z_2+Z_1}.
 $$
 
-These coefficients provide a simplified representation of reflection amplitudes.
+Esses coeficientes fornecem uma representação simplificada das amplitudes das reflexões.
 
 ---
 
-## Ricker Wavelet
+## Wavelet de Ricker
 
-Synthetic seismic events are represented using a Ricker wavelet.
-
-The wavelet is defined as:
+Os eventos sísmicos sintéticos são representados utilizando uma wavelet de Ricker:
 
 $$
 w(\tau)
@@ -437,19 +429,19 @@ w(\tau)
 e^{-\pi^2f^2\tau^2},
 $$
 
-where:
+onde:
 
 $$
 \tau=t-t_r.
 $$
 
-For a reflection coefficient \(R\) and arrival time \(t_r\):
+Para um coeficiente de reflexão \(R\) e um tempo de chegada \(t_r\):
 
 $$
 A(t)=R\,w(t-t_r).
 $$
 
-For multiple reflectors:
+Para múltiplos refletores:
 
 $$
 A(t)
@@ -460,83 +452,83 @@ $$
 
 ---
 
-## Synthetic CMP Generation
+## Geração do CMP sintético
 
-The library can generate a synthetic trace for each source-receiver offset in a CMP gather.
+A biblioteca pode gerar um traço sísmico sintético para cada offset fonte-receptor de um gather CMP.
 
-For each offset:
+Para cada offset:
 
 ```text
 EarthModel
-    +
-Source-Receiver Pair
-    |
-    v
-Ray Tracing
-    |
-    v
-Reflection Travel Times
-    |
-    v
-Reflection Coefficients
-    |
-    v
-Ricker Wavelets
-    |
-    v
-Synthetic Trace
+     +
+Par fonte-receptor
+     |
+     v
+Traçamento de raios
+     |
+     v
+Tempos de reflexão
+     |
+     v
+Coeficientes de reflexão
+     |
+     v
+Wavelets de Ricker
+     |
+     v
+Traço sintético
 ```
 
-Repeating this process for all offsets produces:
+Repetindo o processo para todos os offsets, obtemos:
 
 $$
 A(t,x),
 $$
 
-a synthetic CMP gather.
+que representa um gather CMP sintético.
 
-The current three-layer experiment contains two internal reflection events.
+O experimento atual com três camadas apresenta duas interfaces internas refletoras e, consequentemente, dois eventos principais.
 
-An example is available in:
+Um exemplo está disponível em:
 
 ```text
 experiments/plot_synthetic_cmp.py
 ```
 
-The gather can be visualized both as an amplitude image and as conventional wiggle traces.
+O gather pode ser visualizado tanto como imagem de amplitudes quanto como wiggle traces convencionais.
 
 ---
 
-## Automated Tests
+## Testes automatizados
 
-PySeisLab is developed using automated tests with `pytest`.
+O PySeisLab é desenvolvido utilizando testes automatizados com `pytest`.
 
-The tests currently cover components including:
+Atualmente, os testes abrangem componentes como:
 
-- materials;
-- geometries;
+- materiais;
+- geometrias;
 - interfaces;
-- layers;
-- EarthModel;
-- sources and receivers;
-- CMP acquisition;
-- ray geometry;
-- reflection points;
-- refraction;
-- ray tracing;
-- travel times;
-- reflectivity;
-- Ricker wavelets;
-- synthetic traces;
-- synthetic CMP generation.
+- camadas;
+- `EarthModel`;
+- fontes e receptores;
+- aquisição CMP;
+- geometria dos raios;
+- pontos de reflexão;
+- refração;
+- traçamento de raios;
+- tempos de trânsito;
+- refletividade;
+- wavelets de Ricker;
+- traços sintéticos;
+- geração de CMP sintético.
 
-Current status:
+Estado atual:
 
 ```text
-148 passed
+148 testes passando
 ```
 
-To run the test suite:
+Para executar todos os testes:
 
 ```bash
 pytest
@@ -544,11 +536,11 @@ pytest
 
 ---
 
-## Experiments
+## Experimentos
 
-The repository includes an `experiments/` directory for numerical experiments and visualization scripts.
+O repositório possui o diretório `experiments/`, utilizado para experimentos numéricos, validações e visualizações.
 
-Currently:
+Atualmente:
 
 ```text
 experiments/
@@ -556,111 +548,111 @@ experiments/
 `-- study_nmo_vs_ray.py
 ```
 
-These scripts are kept separate from the main library because they are used for scientific exploration, validation, and visualization rather than core package functionality.
+Esses scripts permanecem separados da biblioteca principal porque são utilizados para exploração científica, validação e visualização, e não como componentes centrais do pacote.
 
 ---
 
-## Current Limitations
+## Limitações atuais
 
-PySeisLab is still under active development.
+O PySeisLab ainda está em desenvolvimento.
 
-The current synthetic workflow has several important limitations:
+O fluxo sintético atual apresenta algumas limitações importantes:
 
-- the complete workflow currently focuses on isotropic horizontally layered media;
-- synthetic modeling is primarily based on ray kinematics;
-- the full seismic wave equation is not solved;
-- the current workflow focuses on P-P reflections;
-- converted waves are not yet modeled in the complete workflow;
-- multiple reflections are not yet generally included;
-- attenuation and absorption are not yet fully modeled;
-- geometrical spreading is not yet fully represented;
-- full angle-dependent AVO modeling is not yet implemented;
-- current reflectivity uses a normal-incidence acoustic approximation;
-- `Vs` is represented in the material model but is not yet fully used in the current P-P synthetic workflow;
-- VTI anisotropy is not yet integrated into the complete synthetic CMP workflow;
-- realistic acquisition noise and instrumental effects are not yet included.
+- o fluxo completo está atualmente concentrado em meios isotrópicos horizontalmente estratificados;
+- a modelagem sintética é baseada principalmente na cinemática dos raios;
+- a equação completa da onda sísmica ainda não é resolvida;
+- o fluxo atual está concentrado em reflexões P–P;
+- ondas convertidas ainda não são modeladas de maneira geral;
+- reflexões múltiplas ainda não estão incluídas de maneira geral;
+- atenuação e absorção ainda não são completamente modeladas;
+- o espalhamento geométrico ainda não é representado de maneira completa;
+- uma modelagem AVO completa dependente do ângulo ainda não foi implementada;
+- a refletividade atual utiliza uma aproximação acústica em incidência normal;
+- `Vs` está representada no modelo de materiais, mas ainda não é plenamente utilizada no fluxo sintético P–P atual;
+- a anisotropia VTI ainda não está integrada ao fluxo completo de geração CMP;
+- ruído de aquisição e efeitos instrumentais realistas ainda não estão incluídos.
 
-Therefore, the current implementation should be interpreted as a **ray-based synthetic seismic modeling framework under development**, rather than a complete wavefield simulator.
+Portanto, a implementação atual deve ser interpretada como uma **estrutura de modelagem sísmica sintética baseada em raios e ainda em desenvolvimento**, e não como um simulador completo do campo de ondas.
 
 ---
 
-## Development Roadmap
+## Roteiro de desenvolvimento
 
-The current development strategy is to complete and validate the isotropic processing workflow before extending the library to VTI anisotropy.
+A estratégia atual consiste em concluir e validar primeiro todo o fluxo isotrópico de processamento antes da extensão para anisotropia VTI.
 
-The planned sequence is:
+A sequência planejada é:
 
 ```text
-Synthetic CMP
+CMP sintético
      |
      v
-Isotropic NMO
+NMO isotrópico
      |
      v
-Semblance Analysis
+Análise de semblance
      |
      v
-Velocity Picking
+Picking de velocidade
      |
      v
-NMO Correction
+Correção NMO
      |
      v
-Stack
+Empilhamento
      |
      v
-VTI Extension
+Extensão para VTI
 ```
 
-Future stages are expected to include anisotropic travel-time modeling, VTI parameter analysis, and parameter-estimation strategies.
+Etapas posteriores deverão incluir modelagem de tempos anisotrópicos, análise de parâmetros VTI e estratégias de estimação de parâmetros.
 
 ---
 
-## Research Direction
+## Direção da pesquisa
 
-PySeisLab is intended to provide a controlled environment in which the geological model is known and the resulting seismic data can be generated and processed within the same framework.
+O PySeisLab pretende fornecer um ambiente controlado no qual o modelo geológico é conhecido e os dados sísmicos resultantes podem ser gerados e posteriormente processados dentro da mesma estrutura.
 
-This allows comparisons between:
+Isso permite realizar a seguinte comparação:
 
 ```text
-Known Earth Model
-        |
-        v
-Forward Modeling
-        |
-        v
-Synthetic CMP
-        |
-        v
-Seismic Processing
-        |
-        v
-Estimated Parameters
-        |
-        v
-Comparison with the Original Model
+Modelo geológico conhecido
+          |
+          v
+Modelagem direta
+          |
+          v
+CMP sintético
+          |
+          v
+Processamento sísmico
+          |
+          v
+Parâmetros estimados
+          |
+          v
+Comparação com o modelo original
 ```
 
-The isotropic implementation provides the reference framework for future investigation of anisotropic VTI media.
+A implementação isotrópica constitui a referência inicial para a futura investigação de meios anisotrópicos VTI.
 
 ---
 
-## Installation for Development
+## Instalação para desenvolvimento
 
-Clone the repository:
+Clone o repositório:
 
 ```bash
 git clone https://github.com/AmandaWayFerreira/PySeisLab.git
 cd PySeisLab
 ```
 
-Create and activate a virtual environment, then install the package in editable mode:
+Crie e ative um ambiente virtual e instale o pacote em modo editável:
 
 ```bash
 pip install -e .
 ```
 
-Run the automated tests:
+Execute os testes automatizados:
 
 ```bash
 pytest
@@ -668,28 +660,28 @@ pytest
 
 ---
 
-## Development Stage
+## Estágio de desenvolvimento
 
-**PySeisLab is a research-oriented project under active development.**
+**PySeisLab é um projeto de pesquisa em desenvolvimento ativo.**
 
-Current milestone:
+Marco atual:
 
 ```text
-Isotropic geological model
-        +
-CMP acquisition
-        +
-Ray tracing
-        +
-Travel-time validation
-        +
-Acoustic reflectivity
-        +
-Ricker wavelets
-        +
-Synthetic CMP generation
-        =
-Functional isotropic modeling baseline
+Modelo geológico isotrópico
+          +
+Aquisição CMP
+          +
+Traçamento de raios
+          +
+Validação dos tempos de trânsito
+          +
+Refletividade acústica
+          +
+Wavelets de Ricker
+          +
+Geração de CMP sintético
+          =
+Base funcional de modelagem isotrópica
 ```
 
-The next implementation stage is the development of the isotropic seismic processing workflow, beginning with **NMO and semblance analysis**, before extending the framework to **VTI media**.
+A próxima etapa de implementação será o desenvolvimento do fluxo de processamento sísmico isotrópico, começando por **NMO e análise de semblance**, antes da extensão da estrutura para **meios VTI**.
