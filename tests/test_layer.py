@@ -6,7 +6,6 @@ from pyseislab.geology.interface import Interface
 from pyseislab.geology.layer import Layer
 from pyseislab.elastic.material import Material
 
-
 def test_horizontal_layer_creation():
     top = Interface("Topo", 0, 2000, HorizontalGeometry(0))
     bottom = Interface("Base", 0, 2000, HorizontalGeometry(500))
@@ -113,3 +112,4 @@ def test_layer_boundary_convention():
 
     assert layer.contains(1000, 0) is True
     assert layer.contains(1000, 500) is False
+

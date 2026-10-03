@@ -557,3 +557,376 @@ def layered_travel_time_from_earth_model(
         ray=ray,
         velocities=velocities
     )
+
+def layered_reflection_travel_time(
+    thicknesses,
+    velocities,
+    offset
+):
+    """
+    Calcula o tempo total de reflexão em camadas
+    horizontais isotrópicas para uma geometria
+    fonte-receptor simétrica.
+
+    Parameters
+    ----------
+    thicknesses : sequence of float
+        Espessuras das camadas acima do refletor.
+
+    velocities : sequence of float
+        Velocidades P das camadas.
+
+    offset : float
+        Afastamento total entre fonte e receptor.
+
+    Returns
+    -------
+    float
+        Tempo total de reflexão.
+    """
+
+    if offset < 0:
+        raise ValueError(
+            "O afastamento deve ser não negativo."
+        )
+
+    half_offset = offset / 2.0
+
+    ray_parameter = find_ray_parameter_bisection(
+        thicknesses=thicknesses,
+        velocities=velocities,
+        target_offset=half_offset
+    )
+
+    one_way_time = 0.0
+
+    for thickness, velocity in zip(
+        thicknesses,
+        velocities
+    ):
+        pv = ray_parameter * velocity
+
+        one_way_time += (
+            thickness
+            / (
+                velocity
+                * math.sqrt(1 - pv ** 2)
+            )
+        )
+
+    return 2.0 * one_way_time
+
+def rms_velocity(
+    thicknesses,
+    velocities
+):
+    """
+    Calcula a velocidade RMS até um refletor em um
+    modelo de camadas horizontais isotrópicas.
+
+    Parameters
+    ----------
+    thicknesses : sequence of float
+        Espessuras das camadas acima do refletor.
+
+    velocities : sequence of float
+        Velocidades P das camadas.
+
+    Returns
+    -------
+    float
+        Velocidade RMS.
+    """
+
+    if len(thicknesses) != len(velocities):
+        raise ValueError(
+            "Deve existir uma velocidade para cada espessura."
+        )
+
+    if len(thicknesses) == 0:
+        raise ValueError(
+            "Deve existir pelo menos uma camada."
+        )
+
+    if any(
+        thickness <= 0
+        for thickness in thicknesses
+    ):
+        raise ValueError(
+            "Todas as espessuras devem ser maiores que zero."
+        )
+
+    if any(
+        velocity <= 0
+        for velocity in velocities
+    ):
+        raise ValueError(
+            "Todas as velocidades devem ser maiores que zero."
+        )
+
+    weighted_velocity_squared = 0.0
+    total_vertical_time = 0.0
+
+    for thickness, velocity in zip(
+        thicknesses,
+        velocities
+    ):
+        interval_time = (
+            thickness / velocity
+        )
+
+        weighted_velocity_squared += (
+            velocity ** 2
+            * interval_time
+        )
+
+        total_vertical_time += interval_time
+
+    return math.sqrt(
+        weighted_velocity_squared
+        / total_vertical_time
+    )
+
+def nmo_reflection_time(
+    thicknesses,
+    velocities,
+    offset
+):
+    """
+    Calcula o tempo de reflexão pela aproximação
+    hiperbólica de NMO usando a velocidade RMS.
+
+    Parameters
+    ----------
+    thicknesses : sequence of float
+        Espessuras das camadas acima do refletor.
+
+    velocities : sequence of float
+        Velocidades P das camadas.
+
+    offset : float
+        Afastamento total fonte-receptor.
+
+    Returns
+    -------
+    float
+        Tempo de reflexão aproximado por NMO.
+    """
+
+    if offset < 0:
+        raise ValueError(
+            "O afastamento deve ser não negativo."
+        )
+
+    if len(thicknesses) != len(velocities):
+        raise ValueError(
+            "Deve existir uma velocidade para cada espessura."
+        )
+
+    if len(thicknesses) == 0:
+        raise ValueError(
+            "Deve existir pelo menos uma camada."
+        )
+
+    zero_offset_time = 0.0
+
+    for thickness, velocity in zip(
+        thicknesses,
+        velocities
+    ):
+        zero_offset_time += (
+            thickness / velocity
+        )
+
+    zero_offset_time *= 2.0
+
+    vrms = rms_velocity(
+        thicknesses=thicknesses,
+        velocities=velocities
+    )
+
+    return math.sqrt(
+        zero_offset_time ** 2
+        + offset ** 2 / vrms ** 2
+    )
+
+def layered_reflection_curve(
+    thicknesses,
+    velocities,
+    offsets
+):
+    """
+    Calcula a curva de tempos de reflexão para uma
+    sequência de offsets em um modelo de camadas
+    horizontais isotrópicas.
+
+    Parameters
+    ----------
+    thicknesses : sequence of float
+        Espessuras das camadas acima do refletor.
+
+    velocities : sequence of float
+        Velocidades P das camadas.
+
+    offsets : sequence of float
+        Afastamentos fonte-receptor.
+
+    Returns
+    -------
+    list of float
+        Tempo de reflexão correspondente a cada offset.
+    """
+
+    times = []
+
+    for offset in offsets:
+        travel_time = layered_reflection_travel_time(
+            thicknesses=thicknesses,
+            velocities=velocities,
+            offset=offset
+        )
+
+        times.append(
+            travel_time
+        )
+
+    return times
+
+def layered_reflection_times_from_cmp_gather(
+    cmp_gather,
+    thicknesses,
+    velocities
+):
+    """
+    Calcula os tempos de reflexão para todos os pares
+    fonte-receptor de um CMP gather em um modelo de
+    camadas horizontais isotrópicas.
+
+    Parameters
+    ----------
+    cmp_gather : CMPGather
+        Conjunto de pares fonte-receptor associados
+        ao mesmo common midpoint.
+
+    thicknesses : sequence of float
+        Espessuras das camadas acima do refletor.
+
+    velocities : sequence of float
+        Velocidades P das camadas.
+
+    Returns
+    -------
+    list of float
+        Tempo de reflexão correspondente a cada par
+        fonte-receptor do gather.
+    """
+
+    offsets = cmp_gather.offsets()
+
+    return layered_reflection_curve(
+        thicknesses=thicknesses,
+        velocities=velocities,
+        offsets=offsets
+    )
+
+def layered_reflection_times_from_earth_model_and_cmp(
+    earth_model,
+    cmp_gather
+):
+    """
+    Calcula os tempos de reflexão de um CMP gather
+    diretamente a partir de um EarthModel formado por
+    camadas horizontais isotrópicas.
+
+    Parameters
+    ----------
+    earth_model : EarthModel
+        Modelo geológico contendo as camadas acima
+        do refletor.
+
+    cmp_gather : CMPGather
+        Conjunto de pares fonte-receptor associados
+        ao mesmo common midpoint.
+
+    Returns
+    -------
+    list of float
+        Tempo de reflexão correspondente a cada par
+        fonte-receptor do CMP gather.
+    """
+
+    thicknesses, velocities = (
+        layered_parameters_from_earth_model(
+            earth_model=earth_model,
+            x=cmp_gather.midpoint
+        )
+    )
+
+    return layered_reflection_times_from_cmp_gather(
+        cmp_gather=cmp_gather,
+        thicknesses=thicknesses,
+        velocities=velocities
+    )
+
+def internal_reflection_times_from_earth_model(
+    earth_model,
+    offset,
+    x
+):
+    """
+    Calcula os tempos de reflexão primária das interfaces
+    internas de um EarthModel horizontal e isotrópico.
+
+    Parameters
+    ----------
+    earth_model : EarthModel
+        Modelo geológico.
+
+    offset : float
+        Offset fonte-receptor, em metros.
+
+    x : float
+        Coordenada horizontal usada para obter as
+        espessuras das camadas.
+
+    Returns
+    -------
+    list of float
+        Tempos de reflexão das interfaces internas,
+        da mais rasa para a mais profunda.
+    """
+
+    thicknesses, velocities = (
+        layered_parameters_from_earth_model(
+            earth_model=earth_model,
+            x=x
+        )
+    )
+
+    times = []
+
+    for reflector_index in range(
+        1,
+        len(thicknesses)
+    ):
+        reflector_thicknesses = (
+            thicknesses[:reflector_index]
+        )
+
+        reflector_velocities = (
+            velocities[:reflector_index]
+        )
+
+        reflection_time = (
+            layered_reflection_travel_time(
+                thicknesses=reflector_thicknesses,
+                velocities=reflector_velocities,
+                offset=offset
+            )
+        )
+
+        times.append(
+            reflection_time
+        )
+
+    return times
