@@ -22,67 +22,67 @@ from pyseislab.synthetic.cmp import (
 surface = Interface(
     "Surface",
     0,
-    3000,
-    HorizontalGeometry(0)
+    3000,  # ( 0 - 300 )define o domínio horizontal do modelo geológico
+    HorizontalGeometry(0) #profundidade da interface
 )
 
 interface1 = Interface(
     "Interface 1",
     0,
     3000,
-    HorizontalGeometry(500)
+    HorizontalGeometry(500) #profundidade da interface
 )
 
 interface2 = Interface(
     "Interface 2",
     0,
     3000,
-    HorizontalGeometry(1000)
+    HorizontalGeometry(1000) #profundidade da interface
 )
 
 bottom = Interface(
     "Bottom",
     0,
     3000,
-    HorizontalGeometry(1500)
+    HorizontalGeometry(1500) #profundidade da interface
 )
 
 material1 = Material(
-    2000,
-    1000,
-    2200
+    2000,     #velocidade de propagação da onda P (m/s)
+    1000,     #velocidade de propagação da onda S (m/s)
+    2200      #densidade (kg/m^3)
 )
 
 material2 = Material(
-    2500,
-    1250,
-    2300
+    2500,     #velocidade de propagação da onda P (m/s)
+    1250,       #velocidade de propagação da onda S (m/s)
+    2300    #densidade (kg/m^3)
 )
 
 material3 = Material(
-    3000,
-    1500,
-    2400
+    3000,     #velocidade de propagação da onda P (m/s)
+    1500,     #velocidade de propagação da onda S (m/s)
+    2400      #densidade (kg/m^3)
 )
 
 model = EarthModel([
     Layer(
         "Layer 1",
-        surface,
-        interface1,
-        material1
+        surface,   #topo da camada
+        interface1, #base da camada
+        material1   #propriedades do material da camada
     ),
     Layer(
         "Layer 2",
-        interface1,
-        interface2,
-        material2
+        interface1,   #topo da camada
+        interface2,  #base da camada
+        material2    #propriedades do material da camada
     ),
     Layer(
         "Layer 3",
-        interface2,
-        bottom,
-        material3
+        interface2,  #topo da camada
+        bottom,    #base da camada
+        material3   #propriedades do material da camada
     ),
 ])
 

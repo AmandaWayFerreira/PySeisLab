@@ -1,0 +1,17 @@
+# Normalizacao de arquivos de texto
+* text=auto
+
+# Codigo Python
+*.py text eol=lf
+
+# Documentacao e configuracao
+*.md text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Arquivos binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
