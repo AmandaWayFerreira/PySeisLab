@@ -1,4 +1,3 @@
-
 # PySeisLab
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
@@ -11,7 +10,7 @@
 
 O projeto é desenvolvido no contexto de uma pesquisa de doutorado em Geofísica na Universidade Federal do Pará (UFPA).
 
-Seu objetivo é fornecer uma estrutura computacional modular para a geração de dados sísmicos sintéticos em ambientes controlados, permitindo investigar a influência das propriedades físicas e dos parâmetros anisotrópicos sobre os tempos de trânsito e o processamento sísmico.
+Seu objetivo é fornecer uma estrutura computacional modular para a modelagem sísmica em ambientes controlados, avaliar comparativamente aproximações de tempo de trânsito quanto à precisão, ao custo computacional e à sensibilidade a erros nos parâmetros de entrada, e investigar a estimação simultânea de $V_{\mathrm{NMO}}$ e $\eta$ mediante as aproximações de Padé de Pereira (2015) e a comparação dos algoritmos VFSA e Differential Evolution (DE), associados à maximização da semblance.
 
 ---
 
@@ -233,7 +232,7 @@ PySeisLab/
 `-- README.md
 ```
 
-A arquitetura modular permite desenvolver, testar e validar separadamente os componentes da biblioteca.
+A arquitetura modular permite desenvolver, testar e validar separadamente os componentes da biblioteca. A árvore apresenta a estrutura local completa da validação ANRAY; apenas sua documentação e seus scripts são versionados nesta etapa.
 
 ---
 
@@ -297,13 +296,13 @@ Para o modelo isotrópico homogêneo, foram obtidos os seguintes resultados:
 | Erro absoluto máximo (ms) | 0.00390747 |
 | Erro relativo médio (%) | 0.00027472 |
 
-![Validação isotrópica](validation/anray/figures/validacao_final_isotropico.png)
-
 Os resultados indicam elevada concordância cinemática entre os dois traçadores para o modelo investigado.
 
 Os arquivos da validação estão organizados em:
 
 [validation/anray/](validation/anray/)
+
+Os modelos de entrada, as saídas originais, os resultados tabulados e as figuras da validação ANRAY permanecem preservados localmente enquanto as condições de redistribuição são verificadas. Os scripts publicados permitem consulta metodológica, mas a reprodução integral depende desses arquivos.
 
 A validação externa está restrita aos modelos e às condições experimentais investigadas. Esses resultados não constituem uma demonstração geral de estabilidade numérica nem uma validação completa das amplitudes sísmicas.
 
@@ -464,51 +463,81 @@ Portanto, o PySeisLab não deve ser interpretado como um simulador completo do c
 - [x] Análise de semblance convencional.
 - [x] Validação analítica.
 - [x] Validação numérica.
-- [x] Validação externa com o ANRAY.
+- [x] Validação externa com o ANRAY nos modelos investigados.
 - [x] Testes automatizados.
 
-### Próximas etapas
+### Próximas etapas — Artigo 1: problema direto
 
-- [ ] Implementação e avaliação de semblance não hiperbólica.
-- [ ] Implementação de aproximações de Padé para tempos de trânsito.
-- [ ] Implementação do Very Fast Simulated Annealing (VFSA).
-- [ ] Estimação automática da velocidade NMO.
-- [ ] Estimação automática do parâmetro de anelipticidade.
-- [ ] Avaliação da sensibilidade e resolução dos parâmetros estimados.
-- [ ] Comparação entre diferentes aproximações de tempo de trânsito.
-- [ ] Desenvolvimento de rotinas de empilhamento.
-- [ ] Ampliação da documentação científica.
-- [ ] Ampliação dos testes de reprodutibilidade.
+- [ ] Consolidar a documentação e a reprodutibilidade da validação ANRAY.
+- [ ] Implementar e verificar as aproximações de Padé de Pereira (2015).
+- [ ] Ampliar a comparação de todas as aproximações de tempo de trânsito consideradas.
+- [ ] Avaliar a precisão numérica em diferentes modelos e afastamentos.
+- [ ] Avaliar o tempo de execução e o custo computacional em condições equivalentes.
+- [ ] Investigar a sensibilidade a perturbações nos parâmetros de entrada.
+- [ ] Consolidar os resultados e elaborar o primeiro artigo.
+
+### Próximas etapas — Artigo 2: problema inverso
+
+- [ ] Implementar a função objetivo baseada na semblance não hiperbólica com Padé.
+- [ ] Implementar e verificar o Very Fast Simulated Annealing (VFSA).
+- [ ] Implementar e verificar o Differential Evolution (DE).
+- [ ] Integrar as aproximações de Padé de Pereira (2015) aos dois algoritmos.
+- [ ] Estimar simultaneamente $V_{\mathrm{NMO}}$ e $\eta$.
+- [ ] Comparar precisão, convergência e custo computacional dos algoritmos.
+- [ ] Avaliar robustez e repetibilidade em múltiplas execuções independentes.
+- [ ] Investigar a influência do ruído e da geometria de aquisição.
+- [ ] Consolidar a análise estatística e elaborar o segundo artigo.
 
 ---
 
 ## Direção da pesquisa
 
-O desenvolvimento do PySeisLab está orientado para dois eixos científicos complementares.
+O desenvolvimento do PySeisLab está orientado por dois eixos científicos complementares, conforme o relatório de atividades de 01/01/2027.
 
-### Desenvolvimento e validação computacional
+### Artigo 1 — Modelagem sísmica e avaliação comparativa das aproximações de tempo de trânsito
 
-Construção de uma biblioteca Python para modelagem sísmica sintética baseada em traçamento de raios, com validação analítica, numérica e externa.
+**Título proposto:** *PySeisLab: Seismic Ray Tracing and Comparative Assessment of Traveltime Approximations in VTI Media.*
 
-### Estimação automática de parâmetros anisotrópicos
+O primeiro artigo contempla o desenvolvimento e a validação computacional da biblioteca, a modelagem sísmica sintética e a avaliação comparativa das aproximações de tempo de trânsito, utilizando os resultados do traçamento de raios como referência.
 
-Investigação de metodologias para estimar automaticamente os parâmetros:
+As formulações consideradas incluem a aproximação hiperbólica, a expansão de quarta ordem, a aproximação de Alkhalifah–Tsvankin e as aproximações de Padé de Pereira (2015).
 
-$$
-V_{\mathrm{NMO}}
-\quad \mathrm{e} \quad
-\eta.
-$$
+A avaliação será organizada em três aspectos:
 
-A estratégia de pesquisa prevê combinar:
+- **Precisão numérica:** erros absolutos, relativos e quadráticos médios em diferentes modelos e afastamentos.
+- **Desempenho computacional:** tempo de execução e custo computacional em condições equivalentes e diferentes dimensões dos conjuntos de dados.
+- **Sensibilidade:** propagação de erros decorrentes de perturbações nos parâmetros de entrada.
 
-- Dados CMP sintéticos.
-- Aproximações de tempo de trânsito não hiperbólicas.
-- Aproximações de Padé.
-- Análise de semblance.
+A comparação das três primeiras formulações já foi iniciada. A inclusão de Padé e a avaliação sistemática de desempenho e sensibilidade permanecem pendentes.
+
+### Artigo 2 — Inversão de parâmetros anisotrópicos VTI utilizando VFSA e DE
+
+**Título proposto:** *Comparative Assessment of Very Fast Simulated Annealing and Differential Evolution for VTI Parameter Inversion Using Padé Traveltime Approximations.*
+
+O segundo artigo investiga a estimação simultânea de $V_{\mathrm{NMO}}$ e $\eta$ a partir de famílias CMP sintéticas, utilizando exclusivamente as aproximações de Padé desenvolvidas por Pereira (2015).
+
+A metodologia será fundamentada na maximização da função semblance mediante dois algoritmos de otimização global:
+
 - Very Fast Simulated Annealing (VFSA).
+- Differential Evolution (DE).
 
-O objetivo é investigar a precisão e a eficiência dessas metodologias em modelos geológicos com parâmetros conhecidos.
+A comparação considerará precisão das estimativas, convergência em função do número de avaliações da função objetivo, custo computacional, robustez, repetibilidade e sensibilidade ao ruído e à geometria de aquisição.
+
+Serão utilizados os mesmos conjuntos de dados, limites de busca, critérios de avaliação e orçamentos de avaliações da função objetivo, respeitando as particularidades de cada algoritmo. Os experimentos serão realizados em modelos sintéticos com parâmetros de referência conhecidos.
+
+---
+
+## Referências científicas selecionadas
+
+- Gajewski, D.; Pšencík, I. (1987). Computation of high-frequency seismic wavefields in 3-D laterally inhomogeneous anisotropic media. *Geophysical Journal International*, 91(2), 383–411.
+- Taner, M. T.; Koehler, F. (1969). Velocity Spectra—Digital Computer Derivation and Applications of Velocity Functions. *Geophysics*, 34(6), 859–881. https://doi.org/10.1190/1.1440058
+- Tsvankin, I.; Thomsen, L. (1994). Nonhyperbolic Reflection Moveout in Anisotropic Media. *Geophysics*, 59(8), 1290–1304. https://doi.org/10.1190/1.1443686
+- Alkhalifah, T.; Tsvankin, I. (1995). Velocity Analysis for Transversely Isotropic Media. *Geophysics*, 60(5), 1550–1566. https://doi.org/10.1190/1.1443888
+- Pereira, R. M. (2015). *Estimativa de parâmetros em meios VTI usando aproximações de sobretempo não hiperbólicas*. Tese de Doutorado em Geofísica, UFPA.
+- Neidell, N. S.; Taner, M. T. (1971). Semblance and Other Coherency Measures for Multichannel Data. *Geophysics*, 36(3), 482–497. https://doi.org/10.1190/1.1440186
+- Ingber, L. (1989). Very Fast Simulated Re-Annealing. *Mathematical and Computer Modelling*, 12(8), 967–973. https://doi.org/10.1016/0895-7177(89)90202-1
+- Storn, R.; Price, K. (1997). Differential Evolution – A Simple and Efficient Heuristic for Global Optimization over Continuous Spaces. *Journal of Global Optimization*, 11(4), 341–359. https://doi.org/10.1023/A:1008202821328
+- Garabito, G.; Cruz, J. C. R. (2019). Application of Very Fast Simulated Annealing and Differential Evolution in the Search for FO-CRS Wavefield Attributes. *Geophysics*, 84(5), O81–O92. https://doi.org/10.1190/geo2018-0193.1
 
 ---
 
