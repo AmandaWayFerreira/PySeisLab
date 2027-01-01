@@ -1,53 +1,181 @@
+
 # PySeisLab
 
-**PySeisLab** é uma biblioteca Python em desenvolvimento para modelagem geológica, traçamento de raios sísmicos e geração de dados sísmicos sintéticos.
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![Tests](https://img.shields.io/badge/tests-245%20passed-brightgreen)
+![Status](https://img.shields.io/badge/status-under%20development-orange)
 
-O projeto está sendo desenvolvido como uma estrutura modular para o estudo de fluxos de modelagem e processamento sísmico, começando por meios isotrópicos estratificados e, posteriormente, avançando para meios anisotrópicos VTI.
+## Apresentação
 
-A implementação atual integra modelos geológicos, geometria de aquisição CMP, cálculo de tempos de trânsito baseado em traçamento de raios, refletividade acústica, wavelets de Ricker e geração de gathers CMP sintéticos.
+**PySeisLab** é uma biblioteca Python em desenvolvimento para modelagem geológica, traçamento de raios sísmicos, geração de dados sísmicos sintéticos e processamento sísmico em meios isotrópicos e anisotrópicos VTI (*Vertical Transverse Isotropy*).
 
----
+O projeto é desenvolvido no contexto de uma pesquisa de doutorado em Geofísica na Universidade Federal do Pará (UFPA).
 
-## Estado atual
-
-A etapa atual de desenvolvimento está concentrada em **meios isotrópicos horizontalmente estratificados**.
-
-Atualmente, a biblioteca permite:
-
-- construir modelos geológicos compostos por camadas e interfaces;
-- definir propriedades físicas como velocidade da onda P (`Vp`), velocidade da onda S (`Vs`) e densidade (`rho`);
-- representar fontes e receptores;
-- construir geometrias de aquisição CMP;
-- calcular offsets e pontos médios;
-- realizar traçamento de raios em meios isotrópicos horizontalmente estratificados;
-- determinar numericamente o parâmetro do raio;
-- calcular tempos de trânsito;
-- validar casos selecionados por meio de soluções analíticas;
-- comparar tempos obtidos pelo ray tracing com a aproximação NMO;
-- calcular coeficientes de reflexão acústica;
-- gerar wavelets de Ricker;
-- gerar traços sísmicos sintéticos;
-- gerar gathers CMP sintéticos;
-- visualizar dados como imagem de amplitudes e wiggle traces;
-- validar os componentes por meio de testes automatizados com `pytest`.
-
-No marco atual do desenvolvimento:
-
-```text
-148 testes passando
-```
+Seu objetivo é fornecer uma estrutura computacional modular para a geração de dados sísmicos sintéticos em ambientes controlados, permitindo investigar a influência das propriedades físicas e dos parâmetros anisotrópicos sobre os tempos de trânsito e o processamento sísmico.
 
 ---
 
-## Fluxo geral
+## Funcionalidades implementadas
 
-O fluxo atual de modelagem sintética pode ser representado por:
+### Modelagem geológica
+
+- Definição de materiais isotrópicos e VTI.
+- Propriedades elásticas dos materiais.
+- Construção de interfaces horizontais e inclinadas.
+- Representação de camadas geológicas.
+- Construção de modelos geológicos estratificados.
+- Definição dos parâmetros de anisotropia de Thomsen.
+
+### Aquisição sísmica
+
+- Representação de fontes e receptores.
+- Construção de pares fonte-receptor.
+- Cálculo de offsets e pontos médios.
+- Construção de geometrias de aquisição CMP.
+
+### Propagação de ondas
+
+- Cálculo dos parâmetros elásticos.
+- Equação de Christoffel.
+- Velocidades de fase em meios VTI.
+- Velocidades de grupo.
+- Vetores de vagarosidade.
+- Investigação da propagação de ondas em meios anisotrópicos.
+
+### Traçamento de raios
+
+- Traçamento de raios em meios isotrópicos.
+- Reflexões em interfaces horizontais e inclinadas.
+- Traçamento em meios isotrópicos estratificados.
+- Traçamento em meios VTI homogêneos.
+- Traçamento em modelos estratificados contendo camadas isotrópicas e VTI.
+- Determinação numérica do parâmetro do raio pelo método da bisseção.
+- Cálculo de trajetórias e tempos de trânsito.
+
+### Modelagem sísmica sintética
+
+- Cálculo de coeficientes de reflexão acústica.
+- Geração de wavelets de Ricker.
+- Geração de traços sísmicos sintéticos.
+- Geração de gathers CMP isotrópicos.
+- Geração de gathers CMP em modelos contendo camadas VTI.
+- Modelagem de múltiplos eventos de reflexão primária.
+
+### Processamento sísmico
+
+- Correção NMO hiperbólica.
+- Interpolação de traços sísmicos.
+- Análise de semblance convencional.
+- Análise de semblance com janelas temporais.
+- Construção de painéis de velocidade.
+- Identificação de máximos de semblance.
+- Estudos de sensibilidade ao offset e à janela temporal.
+
+---
+
+## Fundamentação matemática
+
+### Traçamento de raios isotrópico
+
+Para meios horizontalmente estratificados, o parâmetro do raio é definido pela Lei de Snell:
+
+$$
+p=\frac{\sin\theta_i}{V_i}.
+$$
+
+O afastamento fonte-receptor pode ser expresso como:
+
+$$
+x(p)=2\sum_i
+\frac{h_i pV_i}
+{\sqrt{1-(pV_i)^2}}.
+$$
+
+O parâmetro do raio é determinado numericamente pela solução da equação:
+
+$$
+F(p)=x(p)-x_{\mathrm{alvo}}=0.
+$$
+
+O PySeisLab utiliza o método da bisseção para resolver esse problema nos solvers estratificados implementados.
+
+Após a determinação de $p$, o tempo de trânsito é calculado por:
+
+$$
+t(p)=2\sum_i
+\frac{h_i}
+{V_i\sqrt{1-(pV_i)^2}}.
+$$
+
+### Propagação em meios VTI
+
+A descrição dos materiais VTI utiliza os parâmetros:
+
+- $V_{P0}$: velocidade vertical da onda P;
+- $V_{S0}$: velocidade vertical da onda S;
+- $\rho$: densidade;
+- $\epsilon$: parâmetro de anisotropia;
+- $\delta$: parâmetro de anisotropia.
+
+As velocidades de fase são determinadas a partir da equação de Christoffel:
+
+$$
+\left(\Gamma_{ik}-\rho v^2\delta_{ik}\right)u_k=0,
+$$
+
+em que:
+
+$$
+\Gamma_{ik}=C_{ijkl}n_jn_l.
+$$
+
+O traçamento de raios considera a distinção entre as direções de fase e de grupo.
+
+Para modelos horizontalmente estratificados, a componente horizontal da vagarosidade é conservada:
+
+$$
+p=\frac{\sin\theta}{V_{\mathrm{fase}}(\theta)}.
+$$
+
+O método da bisseção é empregado na determinação numérica do parâmetro do raio e do ângulo de fase nos solvers VTI implementados.
+
+### Modelagem sísmica sintética
+
+Os eventos sísmicos são representados por wavelets de Ricker:
+
+$$
+w(\tau)=
+\left(1-2\pi^2f^2\tau^2\right)
+e^{-\pi^2f^2\tau^2}.
+$$
+
+Um gather CMP sintético pode ser representado por:
+
+$$
+A(t,x)=\sum_i R_i(x)w[t-t_i(x)].
+$$
+
+Nessa expressão:
+
+- $t_i(x)$ representa o tempo de trânsito;
+- $R_i(x)$ representa o peso de amplitude do evento;
+- $w(t)$ representa a wavelet;
+- $x$ representa o offset fonte-receptor.
+
+Na implementação atual, as amplitudes são simplificadas, podendo utilizar coeficientes de reflexão acústica em incidência normal ou pesos de amplitude prescritos.
+
+---
+
+## Fluxo computacional
 
 ```text
 Modelo geológico
        |
        v
-Aquisição CMP
+Propriedades isotrópicas ou VTI
+       |
+       v
+Geometria de aquisição CMP
        |
        v
 Traçamento de raios
@@ -56,632 +184,347 @@ Traçamento de raios
 Tempos de trânsito
        |
        v
-Refletividade acústica
-       |
-       v
-Wavelet de Ricker
-       |
-       v
-Traços sintéticos
+Geração de eventos sísmicos
        |
        v
 Gather CMP sintético
+       |
+       v
+Correção NMO e análise de semblance
+       |
+       v
+Análise de velocidades
 ```
-
-Matematicamente:
-
-$$
-\text{EarthModel}+\text{CMP}
-\rightarrow
-t_i(x)
-\rightarrow
-R_i
-\rightarrow
-A(t,x)
-$$
 
 ---
 
 ## Arquitetura do projeto
 
-O PySeisLab utiliza uma arquitetura modular.
-
 ```text
-pyseislab/
+PySeisLab/
 |
-|-- elastic/
-|   `-- propriedades dos materiais
+|-- src/
+|   `-- pyseislab/
+|       |-- acquisition/
+|       |-- core/
+|       |-- elastic/
+|       |-- geology/
+|       |-- io/
+|       |-- processing/
+|       |-- raytracing/
+|       |-- synthetic/
+|       |-- utils/
+|       |-- visualization/
+|       `-- wavelets/
 |
-|-- geology/
-|   |-- geometrias
-|   |-- interfaces
-|   |-- camadas
-|   `-- EarthModel
+|-- experiments/
+|-- tests/
+|-- validation/
+|   `-- anray/
+|       |-- models/
+|       |-- raw_outputs/
+|       |-- scripts/
+|       |-- results/
+|       |-- figures/
+|       `-- diagnostics/
 |
-|-- acquisition/
-|   |-- fontes
-|   |-- receptores
-|   |-- pares fonte-receptor
-|   `-- aquisição CMP
-|
-|-- raytracing/
-|   `-- algoritmos de traçamento de raios isotrópicos
-|
-|-- synthetic/
-|   |-- modelagem de tempos de trânsito
-|   |-- refletividade
-|   |-- wavelets de Ricker
-|   |-- traços sintéticos
-|   `-- gathers CMP sintéticos
-|
-`-- processing/
-    `-- algoritmos de processamento sísmico
+|-- pyproject.toml
+|-- .gitignore
+`-- README.md
 ```
 
-Essa organização permite que os diferentes componentes sejam desenvolvidos, testados e validados separadamente.
+A arquitetura modular permite desenvolver, testar e validar separadamente os componentes da biblioteca.
 
 ---
 
-## Modelo geológico
+## Validação científica
 
-O modelo geológico é construído a partir de interfaces, camadas e propriedades dos materiais.
+A estratégia de validação do PySeisLab está organizada em três níveis.
 
-Cada material pode conter:
+### 1. Validação analítica
 
-- velocidade da onda P, \(V_P\);
-- velocidade da onda S, \(V_S\);
-- densidade, \(\rho\).
+Comparação dos resultados numéricos com soluções analíticas conhecidas.
 
-O experimento sintético atual utiliza um modelo de três camadas:
-
-| Camada | Espessura | Vp (m/s) | Vs (m/s) | Densidade (kg/m³) |
-|---|---:|---:|---:|---:|
-| 1 | 500 m | 2000 | 1000 | 2200 |
-| 2 | 500 m | 2500 | 1250 | 2300 |
-| 3 | 500 m | 3000 | 1500 | 2400 |
-
-A espessura de uma camada é determinada pela diferença entre as profundidades das interfaces inferior e superior:
+Para um meio isotrópico homogêneo com refletor horizontal:
 
 $$
-h_i=z_{\mathrm{base}}-z_{\mathrm{topo}}
+t(x)=\frac{\sqrt{4h^2+x^2}}{V}.
 $$
 
-No fluxo sintético P–P atual, \(V_P\) participa diretamente da cinemática dos raios, enquanto \(V_P\) e a densidade são utilizadas para calcular a impedância acústica.
+Também são considerados casos de referência relacionados à Lei de Snell, às propriedades elásticas e ao limite isotrópico dos materiais VTI.
+
+### 2. Validação numérica
+
+Comparação com soluções numéricas de referência e investigação da consistência dos algoritmos implementados.
+
+Os experimentos incluem:
+
+- Validação de tempos de trânsito.
+- Validação de velocidades de fase e de grupo.
+- Investigação do limite isotrópico.
+- Comparação entre aproximações de tempo de trânsito.
+- Análise da sensibilidade aos parâmetros anisotrópicos.
+- Estudos de sensibilidade da análise de semblance.
+
+### 3. Validação externa com o ANRAY
+
+O traçador de raios do PySeisLab foi comparado com resultados produzidos pelo programa ANRAY.
+
+Foram considerados seis modelos:
+
+| Modelo | Características |
+|---|---|
+| ISO-1 | Meio isotrópico homogêneo |
+| ISO-2 | Meio isotrópico estratificado |
+| VTI-1 | Modelo estratificado com anisotropia VTI |
+| VTI-2 | Modelo estratificado com anisotropia VTI |
+| VTI-3 | Modelo estratificado com anisotropia VTI |
+| VTI-4 | Modelo estratificado com anisotropia VTI |
+
+Os experimentos incluem comparações de tempos de trânsito e, para os modelos VTI investigados, comparações geométricas das trajetórias dos raios.
+
+Para a comparação dos tempos de trânsito, utiliza-se o afastamento efetivo calculado pelo ANRAY, reduzindo a influência das diferenças entre os afastamentos solicitados e efetivamente alcançados.
+
+### Resultado de referência
+
+Para o modelo isotrópico homogêneo, foram obtidos os seguintes resultados:
+
+| Métrica | Resultado |
+|---|---:|
+| Receptores comparados | 12 |
+| MAE (ms) | 0.00177790 |
+| RMSE (ms) | 0.00207291 |
+| Erro absoluto máximo (ms) | 0.00390747 |
+| Erro relativo médio (%) | 0.00027472 |
+
+![Validação isotrópica](validation/anray/figures/validacao_final_isotropico.png)
+
+Os resultados indicam elevada concordância cinemática entre os dois traçadores para o modelo investigado.
+
+Os arquivos da validação estão organizados em:
+
+[validation/anray/](validation/anray/)
+
+A validação externa está restrita aos modelos e às condições experimentais investigadas. Esses resultados não constituem uma demonstração geral de estabilidade numérica nem uma validação completa das amplitudes sísmicas.
 
 ---
 
-## Aquisição CMP
+## Experimentos numéricos
 
-O PySeisLab contém objetos que representam fontes sísmicas, receptores, pares fonte-receptor e gathers CMP.
+O diretório `experiments/` contém scripts destinados à investigação científica, à visualização e à avaliação dos algoritmos.
 
-Para um ponto médio comum \(m\) e um offset fonte-receptor \(x\), as coordenadas da fonte e do receptor são:
+Entre os experimentos disponíveis estão:
 
-$$
-x_S=m-\frac{x}{2}
-$$
+| Experimento | Script |
+|---|---|
+| CMP sintético isotrópico | `plot_synthetic_cmp.py` |
+| CMP sintético VTI | `plot_vti_cmp.py` |
+| Comparação CMP isotrópico e VTI | `compare_three_layer_iso_vti_cmp.py` |
+| Comparação entre ray tracing e NMO | `study_nmo_vs_ray.py` |
+| Velocidades de fase VTI | `plot_vti_phase_velocity.py` |
+| Aproximações de tempo de trânsito VTI | `compare_layered_vti_approximations.py` |
+| Sensibilidade à anisotropia | `vti_anisotropy_sensitivity.py` |
+| Correção NMO | `plot_nmo_correction.py` |
+| Painel de semblance | `plot_semblance_panel.py` |
+| Sensibilidade da janela de semblance | `semblance_window_sensitivity.py` |
 
-e
+Esses experimentos permanecem separados dos componentes centrais da biblioteca.
 
-$$
-x_R=m+\frac{x}{2}.
-$$
+### Exemplo de análise de semblance
 
-O exemplo atual utiliza:
+![Painel de semblance](experiments/results/semblance/semblance_m1.png)
 
-```text
-Midpoint CMP = 1500 m
-Offsets      = 0 a 2000 m
-Espaçamento  = 50 m
-Número       = 41 traços
-```
+### Sensibilidade à anisotropia
 
-Todos os pares fonte-receptor compartilham o mesmo midpoint, mas apresentam offsets diferentes.
-
----
-
-## Traçamento de raios isotrópico
-
-Um dos principais componentes implementados atualmente no PySeisLab é o solver de traçamento de raios para meios isotrópicos horizontalmente estratificados.
-
-### Parâmetro do raio
-
-Para um raio propagando-se através de camadas isotrópicas, a Lei de Snell pode ser escrita utilizando o parâmetro do raio \(p\):
-
-$$
-p=\frac{\sin\theta_i}{V_i}
-$$
-
-Esse parâmetro é conservado ao longo das camadas atravessadas pelo raio:
-
-$$
-\frac{\sin\theta_1}{V_1}
-=
-\frac{\sin\theta_2}{V_2}
-=
-\cdots
-=
-p.
-$$
-
-Consequentemente, o ângulo de propagação em cada camada pode ser determinado por:
-
-$$
-\theta_i=\arcsin(pV_i).
-$$
-
----
-
-## Deslocamento horizontal do raio
-
-Para uma camada de espessura \(h_i\), o deslocamento horizontal de um trecho do raio é:
-
-$$
-\Delta x_i=h_i\tan\theta_i.
-$$
-
-Para uma reflexão em um meio horizontalmente estratificado, considerando os percursos descendente e ascendente:
-
-$$
-x(p)=2\sum_i h_i\tan\theta_i.
-$$
-
-Como:
-
-$$
-\tan\theta_i=
-\frac{pV_i}
-{\sqrt{1-(pV_i)^2}},
-$$
-
-obtemos:
-
-$$
-x(p)
-=
-2\sum_i
-\frac{h_i pV_i}
-{\sqrt{1-(pV_i)^2}}.
-$$
-
----
-
-## Determinação numérica do parâmetro do raio
-
-O usuário não precisa fornecer diretamente o parâmetro \(p\).
-
-Ele informa o offset fonte-receptor desejado e o solver procura o valor de \(p\) que satisfaz:
-
-$$
-x(p)-x_{\mathrm{alvo}}=0.
-$$
-
-A implementação atual utiliza o método numérico da **bisseção** para determinar o parâmetro do raio.
-
-O procedimento pode ser representado por:
-
-```text
-Offset desejado
-       |
-       v
-Valor candidato de p
-       |
-       v
-Ângulos nas camadas
-       |
-       v
-Offset calculado x(p)
-       |
-       v
-Comparação com o offset desejado
-       |
-       v
-Atualização de p
-       |
-       v
-Parâmetro do raio convergido
-```
-
----
-
-## Cálculo do tempo de trânsito
-
-Depois de determinar o parâmetro do raio, calcula-se o tempo de propagação em cada camada.
-
-Para um trecho do raio:
-
-$$
-\Delta t_i=
-\frac{h_i}
-{V_i\cos\theta_i}.
-$$
-
-Considerando os percursos descendente e ascendente:
-
-$$
-t(p)
-=
-2\sum_i
-\frac{h_i}
-{V_i\cos\theta_i}.
-$$
-
-Como:
-
-$$
-\cos\theta_i=
-\sqrt{1-(pV_i)^2},
-$$
-
-o tempo pode ser escrito como:
-
-$$
-t(p)
-=
-2\sum_i
-\frac{h_i}
-{V_i\sqrt{1-(pV_i)^2}}.
-$$
-
-Assim, a sequência principal do solver é:
-
-$$
-x_{\mathrm{alvo}}
-\rightarrow
-p
-\rightarrow
-\theta_i
-\rightarrow
-\Delta x_i
-\rightarrow
-t.
-$$
-
----
-
-## Validação do traçamento de raios
-
-O solver numérico é comparado com soluções analíticas conhecidas sempre que possível.
-
-Para um meio homogêneo isotrópico contendo um refletor horizontal, o tempo analítico de reflexão é:
-
-$$
-t(x)
-=
-\frac{2}{V}
-\sqrt{
-h^2+
-\left(\frac{x}{2}\right)^2
-}.
-$$
-
-Esse caso fornece uma referência controlada para comparar os tempos calculados analiticamente com aqueles produzidos pelo solver.
-
-A solução analítica é utilizada como **benchmark de validação** e não como mecanismo principal de geração dos tempos pelo ray tracing.
-
----
-
-## Comparação entre ray tracing e NMO
-
-Também foi desenvolvido um experimento para comparar os tempos produzidos pelo ray tracing com a aproximação convencional de NMO:
-
-$$
-t_{\mathrm{NMO}}^2(x)
-=
-t_0^2+
-\frac{x^2}
-{V_{\mathrm{RMS}}^2}.
-$$
-
-A velocidade RMS é dada por:
-
-$$
-V_{\mathrm{RMS}}
-=
-\sqrt{
-\frac{
-\sum_iV_i^2\Delta t_i
-}{
-\sum_i\Delta t_i
-}
-}.
-$$
-
-Os experimentos atuais apresentam concordância muito próxima para offsets menores e diferenças progressivamente maiores para offsets mais longos.
-
-O experimento está disponível em:
-
-```text
-experiments/study_nmo_vs_ray.py
-```
-
----
-
-## Refletividade acústica
-
-O gerador sintético atual utiliza a impedância acústica:
-
-$$
-Z=\rho V_P.
-$$
-
-Para duas camadas adjacentes, o coeficiente de reflexão em incidência normal é:
-
-$$
-R=
-\frac{Z_2-Z_1}
-{Z_2+Z_1}.
-$$
-
-Esses coeficientes fornecem uma representação simplificada das amplitudes das reflexões.
-
----
-
-## Wavelet de Ricker
-
-Os eventos sísmicos sintéticos são representados utilizando uma wavelet de Ricker:
-
-$$
-w(\tau)
-=
-\left(
-1-2\pi^2f^2\tau^2
-\right)
-e^{-\pi^2f^2\tau^2},
-$$
-
-onde:
-
-$$
-\tau=t-t_r.
-$$
-
-Para um coeficiente de reflexão \(R\) e um tempo de chegada \(t_r\):
-
-$$
-A(t)=R\,w(t-t_r).
-$$
-
-Para múltiplos refletores:
-
-$$
-A(t)
-=
-\sum_i
-R_iw(t-t_i).
-$$
-
----
-
-## Geração do CMP sintético
-
-A biblioteca pode gerar um traço sísmico sintético para cada offset fonte-receptor de um gather CMP.
-
-Para cada offset:
-
-```text
-EarthModel
-     +
-Par fonte-receptor
-     |
-     v
-Traçamento de raios
-     |
-     v
-Tempos de reflexão
-     |
-     v
-Coeficientes de reflexão
-     |
-     v
-Wavelets de Ricker
-     |
-     v
-Traço sintético
-```
-
-Repetindo o processo para todos os offsets, obtemos:
-
-$$
-A(t,x),
-$$
-
-que representa um gather CMP sintético.
-
-O experimento atual com três camadas apresenta duas interfaces internas refletoras e, consequentemente, dois eventos principais.
-
-Um exemplo está disponível em:
-
-```text
-experiments/plot_synthetic_cmp.py
-```
-
-O gather pode ser visualizado tanto como imagem de amplitudes quanto como wiggle traces convencionais.
+![Erros das aproximações de tempo de trânsito](experiments/results/sensitivity/rmse_vs_eta.png)
 
 ---
 
 ## Testes automatizados
 
-O PySeisLab é desenvolvido utilizando testes automatizados com `pytest`.
+O PySeisLab utiliza o framework `pytest` para verificar seus componentes computacionais.
 
-Atualmente, os testes abrangem componentes como:
+Os testes abrangem:
 
-- materiais;
-- geometrias;
-- interfaces;
-- camadas;
-- `EarthModel`;
-- fontes e receptores;
-- aquisição CMP;
-- geometria dos raios;
-- pontos de reflexão;
-- refração;
-- traçamento de raios;
-- tempos de trânsito;
-- refletividade;
-- wavelets de Ricker;
-- traços sintéticos;
-- geração de CMP sintético.
+- Propriedades elásticas.
+- Modelagem geológica.
+- Geometria de aquisição.
+- Equação de Christoffel.
+- Velocidades de fase e de grupo.
+- Traçamento de raios isotrópico e VTI.
+- Tempos de trânsito.
+- Refletividade acústica.
+- Wavelets de Ricker.
+- Geração de traços e gathers CMP.
+- Correção NMO.
+- Análise de semblance.
 
-Estado atual:
+Última execução registrada em 01/01/2027:
 
 ```text
-148 testes passando
+245 passed in 8.46s
 ```
 
-Para executar todos os testes:
+Para executar os testes:
 
 ```bash
-pytest
+python -m pytest -q
 ```
 
----
-
-## Experimentos
-
-O repositório possui o diretório `experiments/`, utilizado para experimentos numéricos, validações e visualizações.
-
-Atualmente:
-
-```text
-experiments/
-|-- plot_synthetic_cmp.py
-`-- study_nmo_vs_ray.py
-```
-
-Esses scripts permanecem separados da biblioteca principal porque são utilizados para exploração científica, validação e visualização, e não como componentes centrais do pacote.
-
----
-
-## Limitações atuais
-
-O PySeisLab ainda está em desenvolvimento.
-
-O fluxo sintético atual apresenta algumas limitações importantes:
-
-- o fluxo completo está atualmente concentrado em meios isotrópicos horizontalmente estratificados;
-- a modelagem sintética é baseada principalmente na cinemática dos raios;
-- a equação completa da onda sísmica ainda não é resolvida;
-- o fluxo atual está concentrado em reflexões P–P;
-- ondas convertidas ainda não são modeladas de maneira geral;
-- reflexões múltiplas ainda não estão incluídas de maneira geral;
-- atenuação e absorção ainda não são completamente modeladas;
-- o espalhamento geométrico ainda não é representado de maneira completa;
-- uma modelagem AVO completa dependente do ângulo ainda não foi implementada;
-- a refletividade atual utiliza uma aproximação acústica em incidência normal;
-- `Vs` está representada no modelo de materiais, mas ainda não é plenamente utilizada no fluxo sintético P–P atual;
-- a anisotropia VTI ainda não está integrada ao fluxo completo de geração CMP;
-- ruído de aquisição e efeitos instrumentais realistas ainda não estão incluídos.
-
-Portanto, a implementação atual deve ser interpretada como uma **estrutura de modelagem sísmica sintética baseada em raios e ainda em desenvolvimento**, e não como um simulador completo do campo de ondas.
-
----
-
-## Roteiro de desenvolvimento
-
-A estratégia atual consiste em concluir e validar primeiro todo o fluxo isotrópico de processamento antes da extensão para anisotropia VTI.
-
-A sequência planejada é:
-
-```text
-CMP sintético
-     |
-     v
-NMO isotrópico
-     |
-     v
-Análise de semblance
-     |
-     v
-Picking de velocidade
-     |
-     v
-Correção NMO
-     |
-     v
-Empilhamento
-     |
-     v
-Extensão para VTI
-```
-
-Etapas posteriores deverão incluir modelagem de tempos anisotrópicos, análise de parâmetros VTI e estratégias de estimação de parâmetros.
-
----
-
-## Direção da pesquisa
-
-O PySeisLab pretende fornecer um ambiente controlado no qual o modelo geológico é conhecido e os dados sísmicos resultantes podem ser gerados e posteriormente processados dentro da mesma estrutura.
-
-Isso permite realizar a seguinte comparação:
-
-```text
-Modelo geológico conhecido
-          |
-          v
-Modelagem direta
-          |
-          v
-CMP sintético
-          |
-          v
-Processamento sísmico
-          |
-          v
-Parâmetros estimados
-          |
-          v
-Comparação com o modelo original
-```
-
-A implementação isotrópica constitui a referência inicial para a futura investigação de meios anisotrópicos VTI.
+A aprovação dos testes automatizados representa a verificação dos casos implementados, não uma garantia de validade para todas as configurações geológicas possíveis.
 
 ---
 
 ## Instalação para desenvolvimento
 
-Clone o repositório:
+### Clonar o repositório
 
 ```bash
 git clone https://github.com/AmandaWayFerreira/PySeisLab.git
 cd PySeisLab
 ```
 
-Crie e ative um ambiente virtual e instale o pacote em modo editável:
+### Criar um ambiente virtual
 
 ```bash
-pip install -e .
+python -m venv .venv
 ```
 
-Execute os testes automatizados:
+### Ativar no Windows
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### Ativar no Linux
 
 ```bash
-pytest
+source .venv/bin/activate
 ```
+
+### Instalar a biblioteca
+
+```bash
+python -m pip install -e .
+```
+
+### Instalar as ferramentas de testes e visualização
+
+```bash
+python -m pip install pytest matplotlib
+```
+
+### Executar os testes
+
+```bash
+python -m pytest -q
+```
+
+### Executar um exemplo
+
+```bash
+python experiments/plot_synthetic_cmp.py
+```
+
+---
+
+## Limitações atuais
+
+O PySeisLab é uma biblioteca de pesquisa em desenvolvimento.
+
+As principais limitações da implementação atual são:
+
+- Modelagem sísmica predominantemente cinemática.
+- Ausência de solução completa da equação da onda.
+- Concentração em reflexões primárias P-P.
+- Modelagem simplificada das amplitudes.
+- Ausência de modelagem geral de ondas convertidas.
+- Ausência de modelagem geral de reflexões múltiplas.
+- Atenuação e espalhamento geométrico não completamente representados.
+- Ausência de modelagem AVO completa.
+- Validação externa restrita aos modelos investigados.
+- Estimação automática de parâmetros anisotrópicos ainda em desenvolvimento.
+
+Portanto, o PySeisLab não deve ser interpretado como um simulador completo do campo de ondas elásticas.
+
+---
+
+## Roteiro de desenvolvimento
+
+### Funcionalidades implementadas
+
+- [x] Arquitetura modular em Python.
+- [x] Modelagem geológica.
+- [x] Geometria de aquisição CMP.
+- [x] Traçamento de raios isotrópico.
+- [x] Traçamento de raios VTI.
+- [x] Geração de CMP sintético isotrópico.
+- [x] Geração de CMP sintético VTI.
+- [x] Correção NMO convencional.
+- [x] Análise de semblance convencional.
+- [x] Validação analítica.
+- [x] Validação numérica.
+- [x] Validação externa com o ANRAY.
+- [x] Testes automatizados.
+
+### Próximas etapas
+
+- [ ] Implementação e avaliação de semblance não hiperbólica.
+- [ ] Implementação de aproximações de Padé para tempos de trânsito.
+- [ ] Implementação do Very Fast Simulated Annealing (VFSA).
+- [ ] Estimação automática da velocidade NMO.
+- [ ] Estimação automática do parâmetro de anelipticidade.
+- [ ] Avaliação da sensibilidade e resolução dos parâmetros estimados.
+- [ ] Comparação entre diferentes aproximações de tempo de trânsito.
+- [ ] Desenvolvimento de rotinas de empilhamento.
+- [ ] Ampliação da documentação científica.
+- [ ] Ampliação dos testes de reprodutibilidade.
+
+---
+
+## Direção da pesquisa
+
+O desenvolvimento do PySeisLab está orientado para dois eixos científicos complementares.
+
+### Desenvolvimento e validação computacional
+
+Construção de uma biblioteca Python para modelagem sísmica sintética baseada em traçamento de raios, com validação analítica, numérica e externa.
+
+### Estimação automática de parâmetros anisotrópicos
+
+Investigação de metodologias para estimar automaticamente os parâmetros:
+
+$$
+V_{\mathrm{NMO}}
+\quad \mathrm{e} \quad
+\eta.
+$$
+
+A estratégia de pesquisa prevê combinar:
+
+- Dados CMP sintéticos.
+- Aproximações de tempo de trânsito não hiperbólicas.
+- Aproximações de Padé.
+- Análise de semblance.
+- Very Fast Simulated Annealing (VFSA).
+
+O objetivo é investigar a precisão e a eficiência dessas metodologias em modelos geológicos com parâmetros conhecidos.
+
+---
+
+## Autoria e contexto acadêmico
+
+**Amanda Ferreira**
+
+Programa de Pós-Graduação em Geofísica  
+Instituto de Geociências  
+Universidade Federal do Pará (UFPA)  
+Brasil
 
 ---
 
 ## Estágio de desenvolvimento
 
-**PySeisLab é um projeto de pesquisa em desenvolvimento ativo.**
+**PySeisLab é um projeto de pesquisa científica em desenvolvimento ativo.**
 
-Marco atual:
-
-```text
-Modelo geológico isotrópico
-          +
-Aquisição CMP
-          +
-Traçamento de raios
-          +
-Validação dos tempos de trânsito
-          +
-Refletividade acústica
-          +
-Wavelets de Ricker
-          +
-Geração de CMP sintético
-          =
-Base funcional de modelagem isotrópica
-```
-
-A próxima etapa de implementação será o desenvolvimento do fluxo de processamento sísmico isotrópico, começando por **NMO e análise de semblance**, antes da extensão da estrutura para **meios VTI**.
+Novas funcionalidades, experimentos, validações e melhorias na documentação serão incorporados progressivamente.

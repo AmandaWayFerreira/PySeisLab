@@ -1,3 +1,4 @@
+
 # Normalizacao de arquivos de texto
 * text=auto
 
@@ -15,3 +16,8 @@
 *.jpg binary
 *.jpeg binary
 *.pdf binary
+
+# Preservacao dos arquivos originais da validacao ANRAY
+validation/anray/models/** -text
+validation/anray/raw_outputs/** -text
+validation/anray/results/** -text
